@@ -1,0 +1,22 @@
+# 비공개 자료 (커밋 금지)
+fixtures/
+!extension/test/fixtures/
+docs/private/
+CLAUDE.local.md
+
+# 시크릿
+.env*
+!.env.example
+application-local.yml
+application-prod.yml
+*.pem
+*.key
+
+# 빌드 산출물·의존성
+node_modules/
+build/
+dist/
+.gradle/
+
+# OS
+.DS_Store
