@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: ko-KR
+
+reviews:
+  profile: chill
+  high_level_summary: false # PR 본문은 직접 작성한다
+  suggested_reviewers: false
+  in_progress_fortune: false
+  path_filters:
+    - "!**/dist/**"
+    - "!**/build/**"
+  path_instructions:
+    - path: "**"
+      instructions: |
+        퍼블릭 저장소이며 개인정보를 다루는 프로젝트다. 다음을 우선 확인한다.
+        - 시크릿, 실제 개인정보, 채용 사이트에서 저장한 HTML 원본이 포함되지 않았는지
+        - 로그, 에러 메시지, 테스트 데이터에 개인정보가 남지 않는지
+        - 꼭 필요하지 않은 의존성이 추가되지 않았는지
+    - path: "extension/**"
+      instructions: |
+        MV3 크롬 익스텐션이다. 방문한 페이지는 신뢰하지 않는다.
+        - 제출이나 임시저장을 자동으로 실행하지 않는다.
+        - 비밀번호, 인증번호, 본인인증 영역을 읽거나 채우지 않는다.
+        - `<all_urls>`를 쓰지 않고 권한을 최소로 유지한다.
+        - 출처는 https와 허용한 도메인의 서브도메인인지로 검증한다. 문자열 포함 여부로 비교하면 지적한다.
+        - postMessage나 DOM 이벤트로 프로필을 페이지에 넘기지 않는다.
+        - service worker는 메시지의 sender를 검증하고 필요한 필드만 전달한다.
+        - innerHTML로 값을 넣지 않는다.
+        - 암호화 키는 chrome.storage.session에만 둔다.
+    - path: "shared/**"
+      instructions: |
+        익스텐션과 서버가 함께 쓰는 스키마와 매핑 데이터다.
+        - 포맷이 바뀌면 schemaVersion과 양쪽 사용처를 함께 확인한다.
+        - 예시 데이터는 더미 값이어야 한다. 개인키가 있으면 지적한다.
+    - path: "server/**"
+      instructions: |
+        Spring Boot 서버다. 서버는 사용자 프로필을 복호화할 수 없어야 한다.
+        - 모든 조회와 수정에서 소유자를 검증하는지 확인한다.
+        - 쿼리는 파라미터 바인딩을 쓰고, 에러 응답에 내부 정보를 노출하지 않는다.
+        - 설정 파일의 비밀 값은 환경 변수 참조만 허용한다.
+    - path: ".github/workflows/**"
+      instructions: |
+        - 외부 액션은 커밋 SHA로 고정한다.
+        - permissions는 최소로 명시한다.
+        - gitleaks 버전은 .pre-commit-config.yaml의 rev와 같아야 한다.
