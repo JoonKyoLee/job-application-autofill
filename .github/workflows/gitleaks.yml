@@ -30,4 +30,7 @@ jobs:
           tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP" gitleaks
 
       - name: 시크릿 검사
-        run: '"$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner'
+        # 기본 옵션은 merge 커밋의 변경을 건너뛰므로 --diff-merges를 추가한다
+        run: >-
+          "$RUNNER_TEMP/gitleaks" git --redact --verbose --no-banner
+          --log-opts="--full-history --all --diff-filter=tuxdb --diff-merges=first-parent"
