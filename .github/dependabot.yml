@@ -1,0 +1,22 @@
+version: 2
+
+# npm(extension/)과 gradle(server/)은 해당 폴더를 만들 때 추가한다
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+
+  # 올릴 때 .github/workflows/gitleaks.yml의 버전과 해시도 함께 바꾼다
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
