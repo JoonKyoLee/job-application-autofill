@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "입사지원서 자동 채우기",
+  "version": "0.0.1",
+  "description": "내 프로필 하나로 입사지원서의 반복 입력을 채웁니다.",
+  "minimum_chrome_version": "120",
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "service-worker.js"
+  }
+}
