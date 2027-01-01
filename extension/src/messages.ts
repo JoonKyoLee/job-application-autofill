@@ -4,9 +4,11 @@ export type ScanRequest = { type: "scan" };
 // service worker → content script
 export type CountFieldsRequest = { type: "count-fields" };
 
-export type ScanResult =
-  | { ok: true; fieldCount: number }
-  | { ok: false; reason: "not-allowed" | "failed" };
+const FAILURE_REASONS = ["not-allowed", "restricted", "failed"] as const;
+
+export type FailureReason = (typeof FAILURE_REASONS)[number];
+
+export type ScanResult = { ok: true; fieldCount: number } | { ok: false; reason: FailureReason };
 
 type Sender = Pick<chrome.runtime.MessageSender, "id" | "url" | "tab">;
 
@@ -27,7 +29,7 @@ export function isScanResult(value: unknown): value is ScanResult {
   return (
     value.ok === false &&
     "reason" in value &&
-    (value.reason === "not-allowed" || value.reason === "failed")
+    FAILURE_REASONS.some((reason) => reason === value.reason)
   );
 }
 

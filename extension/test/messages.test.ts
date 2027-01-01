@@ -49,6 +49,7 @@ test("정해진 형식의 요청만 받는다", () => {
 test("정해진 형식의 결과만 받는다", () => {
   assert.equal(isScanResult({ ok: true, fieldCount: 0 }), true);
   assert.equal(isScanResult({ ok: false, reason: "not-allowed" }), true);
+  assert.equal(isScanResult({ ok: false, reason: "restricted" }), true);
   const invalid = [
     undefined,
     null,

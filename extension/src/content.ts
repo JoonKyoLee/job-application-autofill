@@ -1,6 +1,7 @@
 import { isAllowedUrl } from "./allowed-hosts.ts";
 import { countFields } from "./fields.ts";
 import { isCountFieldsRequest, isFromExtensionPage, type ScanResult } from "./messages.ts";
+import { mentionsRestriction, readNoticeText } from "./restriction.ts";
 
 declare global {
   var contentScriptReady: boolean | undefined;
@@ -20,5 +21,6 @@ if (!globalThis.contentScriptReady) {
 function scan(): ScanResult {
   // service worker가 확인한 뒤 페이지가 이동했을 수 있어 실행 중인 문서에서 다시 확인한다
   if (!isAllowedUrl(location.href)) return { ok: false, reason: "not-allowed" };
+  if (mentionsRestriction(readNoticeText(document))) return { ok: false, reason: "restricted" };
   return { ok: true, fieldCount: countFields(document) };
 }
