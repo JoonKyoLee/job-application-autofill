@@ -5,7 +5,7 @@
   "description": "입사지원서에 반복해서 입력하는 정보. 특정 사이트의 필드명이나 선택지 문구에 의존하지 않는다.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "personal", "education", "certificates", "languageTests"],
+  "required": ["schemaVersion", "personal", "education", "certificates", "languageTests", "languageSkills"],
   "properties": {
     "schemaVersion": {
       "description": "프로필 구조의 버전. 첫 배포 이후 필드를 추가, 삭제, 변경하면 1씩 올린다. 모르는 버전은 거부한다.",
@@ -27,7 +27,15 @@
       "description": "공인 어학 시험 성적 목록. 없으면 빈 배열로 둔다.",
       "type": "array",
       "items": { "$ref": "#/$defs/languageTest" }
-    }
+    },
+    "languageSkills": {
+      "description": "언어별로 스스로 평가한 활용 수준 목록. 없으면 빈 배열로 둔다.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/languageSkill" }
+    },
+    "veteran": { "$ref": "#/$defs/veteran" },
+    "disability": { "$ref": "#/$defs/disability" },
+    "emergencyContact": { "$ref": "#/$defs/emergencyContact" }
   },
   "$defs": {
     "text": {
@@ -102,11 +110,11 @@
       "description": "학교 한 곳의 학력",
       "type": "object",
       "additionalProperties": false,
-      "required": ["type", "schoolName", "status"],
+      "required": ["type", "status"],
       "properties": {
         "type": {
-          "description": "학교 구분. highSchool: 고등학교, juniorCollege: 전문대학, university: 대학교, graduateSchool: 대학원",
-          "enum": ["highSchool", "juniorCollege", "university", "graduateSchool"]
+          "description": "학교 구분. highSchool: 고등학교, highSchoolEquivalency: 고졸 검정고시, juniorCollege: 전문대학, university: 대학교, graduateSchool: 대학원",
+          "enum": ["highSchool", "highSchoolEquivalency", "juniorCollege", "university", "graduateSchool"]
         },
         "schoolName": { "description": "학교의 정식 이름", "$ref": "#/$defs/text" },
         "location": { "description": "학교 소재지. 시·도 이름", "$ref": "#/$defs/text" },
@@ -123,7 +131,7 @@
           "enum": ["freshman", "transfer"]
         },
         "admissionDate": { "description": "입학일", "$ref": "#/$defs/date" },
-        "graduationDate": { "description": "졸업일. 졸업 예정이면 예정일", "$ref": "#/$defs/date" },
+        "graduationDate": { "description": "졸업일. 졸업 예정이면 예정일, 검정고시면 합격일", "$ref": "#/$defs/date" },
         "status": {
           "description": "학적 상태. graduated: 졸업, expected: 졸업예정, enrolled: 재학, onLeave: 휴학, completed: 수료, withdrawn: 중퇴",
           "enum": ["graduated", "expected", "enrolled", "onLeave", "completed", "withdrawn"]
@@ -163,6 +171,12 @@
           "if": { "properties": { "type": { "const": "graduateSchool" } }, "required": ["type"] },
           "then": { "required": ["degree"] },
           "else": { "properties": { "degree": false } }
+        },
+        {
+          "$comment": "검정고시에는 학교명이 없고, 나머지는 반드시 있어야 한다.",
+          "if": { "properties": { "type": { "const": "highSchoolEquivalency" } }, "required": ["type"] },
+          "then": { "properties": { "schoolName": false } },
+          "else": { "required": ["schoolName"] }
         },
         {
           "$comment": "졸업했거나 졸업 예정이면 졸업일이 있어야 한다.",
@@ -253,17 +267,83 @@
       "required": ["language", "testName", "testDate"],
       "anyOf": [{ "required": ["score"] }, { "required": ["level"] }],
       "properties": {
-        "language": {
-          "description": "시험 언어. ISO 639-1 두 글자 코드이며 영어는 en, 일본어는 ja, 중국어는 zh",
-          "type": "string",
-          "pattern": "^[a-z]{2}$"
-        },
+        "language": { "description": "시험 언어", "$ref": "#/$defs/languageCode" },
         "testName": { "description": "시험의 정식 명칭. 예: TOEIC, TOEIC Speaking, OPIc", "$ref": "#/$defs/text" },
         "score": { "description": "점수. 예: TOEIC 900", "type": "number", "minimum": 0 },
         "level": { "description": "등급. 예: OPIc IH", "$ref": "#/$defs/text" },
         "testDate": { "description": "시험 응시일", "$ref": "#/$defs/date" },
         "expirationDate": { "description": "성적 유효기간 만료일", "$ref": "#/$defs/date" },
         "registrationNumber": { "description": "성적표의 등록번호 또는 수험번호", "$ref": "#/$defs/text" }
+      }
+    },
+    "languageSkill": {
+      "description": "언어 하나의 활용 수준. 낮은 순서대로 beginner, basic, intermediate, advanced, native이며 native는 원어민 수준",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language"],
+      "minProperties": 2,
+      "properties": {
+        "language": { "$ref": "#/$defs/languageCode" },
+        "speaking": { "description": "회화 수준", "$ref": "#/$defs/languageLevel" },
+        "writing": { "description": "작문 수준", "$ref": "#/$defs/languageLevel" },
+        "reading": { "description": "독해 수준", "$ref": "#/$defs/languageLevel" }
+      }
+    },
+    "languageLevel": {
+      "enum": ["beginner", "basic", "intermediate", "advanced", "native"]
+    },
+    "languageCode": {
+      "description": "ISO 639-1 두 글자 언어 코드. 영어는 en, 일본어는 ja, 중국어는 zh",
+      "type": "string",
+      "pattern": "^[a-z]{2}$"
+    },
+    "veteran": {
+      "description": "보훈 사항. 선택 입력이며, 입력하지 않은 것과 비대상은 구분한다.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["eligible"],
+      "properties": {
+        "eligible": { "description": "취업지원(보훈) 대상 여부", "type": "boolean" },
+        "relation": { "description": "국가유공자 등과의 관계. 예: 본인, 자녀", "$ref": "#/$defs/text" },
+        "bonusRate": { "description": "채용 가점 비율(%)", "enum": [0, 5, 10] },
+        "registrationNumber": { "description": "보훈번호", "$ref": "#/$defs/text" }
+      },
+      "if": { "properties": { "eligible": { "const": false } }, "required": ["eligible"] },
+      "then": { "properties": { "relation": false, "bonusRate": false, "registrationNumber": false } }
+    },
+    "disability": {
+      "description": "장애 사항. 선택 입력이며, 입력하지 않은 것과 비대상은 구분한다.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["registered"],
+      "properties": {
+        "registered": { "description": "장애인 등록 여부", "type": "boolean" },
+        "type": { "description": "장애 유형. 예: 지체장애, 청각장애", "$ref": "#/$defs/text" },
+        "severity": {
+          "description": "장애 정도. severe: 정도가 심한 장애, mild: 정도가 심하지 않은 장애",
+          "enum": ["severe", "mild"]
+        },
+        "registeredDate": { "description": "장애 등록일 또는 인정일", "$ref": "#/$defs/date" },
+        "registrationNumber": { "description": "장애인 등록번호. 주민등록번호는 저장하지 않는다.", "$ref": "#/$defs/text" }
+      },
+      "if": { "properties": { "registered": { "const": false } }, "required": ["registered"] },
+      "then": {
+        "properties": { "type": false, "severity": false, "registeredDate": false, "registrationNumber": false }
+      }
+    },
+    "emergencyContact": {
+      "description": "비상연락처. 지원자가 아닌 다른 사람의 정보일 수 있다.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["phone"],
+      "properties": {
+        "phone": {
+          "description": "전화번호. 하이픈 없이 숫자만 저장한다.",
+          "type": "string",
+          "pattern": "^0[0-9]{8,10}$"
+        },
+        "relation": { "description": "지원자와의 관계. 예: 부, 모, 배우자", "$ref": "#/$defs/text" },
+        "name": { "description": "연락받을 사람의 이름", "$ref": "#/$defs/text" }
       }
     }
   }
