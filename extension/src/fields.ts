@@ -18,6 +18,9 @@ export function countFields(root: ParentNode): number {
     "input, select, textarea",
   );
   return [...fields].filter(
-    (field) => isSupportedInputType(field.type) && !field.disabled && field.checkVisibility(),
+    (field) =>
+      isSupportedInputType(field.type) &&
+      !field.matches(":disabled") && // 비활성화된 fieldset 안의 칸도 제외한다
+      field.checkVisibility({ checkVisibilityCSS: true }),
   ).length;
 }
