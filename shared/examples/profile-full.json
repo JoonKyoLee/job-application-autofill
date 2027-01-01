@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "personal": {
+    "name": { "family": "홍", "given": "길동" },
+    "englishName": { "family": "Hong", "given": "Gildong" },
+    "chineseName": "洪吉童",
+    "birthDate": "2000-02-29",
+    "gender": "male",
+    "nationality": "KR",
+    "email": "gildong@example.com",
+    "mobilePhone": "01000000000",
+    "address": {
+      "postalCode": "00000",
+      "base": "예시특별시 예시구 예시로 1",
+      "detail": "101동 101호"
+    }
+  },
+  "education": [
+    {
+      "type": "highSchool",
+      "schoolName": "예시고등학교",
+      "location": "예시특별시",
+      "schedule": "day",
+      "admissionDate": "2016-03-02",
+      "graduationDate": "2019-02-10",
+      "status": "graduated",
+      "majors": [{ "type": "primary", "name": "이과" }]
+    },
+    {
+      "type": "university",
+      "schoolName": "예시대학교",
+      "location": "예시특별시",
+      "campus": "main",
+      "schedule": "day",
+      "admissionType": "freshman",
+      "admissionDate": "2019-03-02",
+      "graduationDate": "2025-02-20",
+      "status": "graduated",
+      "majors": [
+        { "type": "primary", "name": "컴퓨터공학과", "college": "공과대학" },
+        { "type": "minor", "name": "통계학과" }
+      ],
+      "gpa": { "score": 4.0, "scale": 4.5 },
+      "earnedCredits": 130
+    },
+    {
+      "type": "graduateSchool",
+      "degree": "master",
+      "schoolName": "예시대학교 대학원",
+      "admissionDate": "2025-03-02",
+      "status": "enrolled",
+      "majors": [{ "type": "primary", "name": "컴퓨터공학과" }]
+    }
+  ],
+  "military": {
+    "status": "completed",
+    "branch": "army",
+    "specialty": "통신",
+    "rank": "병장",
+    "startDate": "2020-01-06",
+    "endDate": "2021-07-05",
+    "dischargeType": "termCompleted"
+  },
+  "certificates": [
+    {
+      "name": "예시기사",
+      "issuer": "예시공단",
+      "acquiredDate": "2024-06-01",
+      "registrationNumber": "00-0-000000"
+    }
+  ],
+  "languageTests": [
+    {
+      "language": "en",
+      "testName": "TOEIC",
+      "score": 900,
+      "testDate": "2026-01-10",
+      "expirationDate": "2028-01-10",
+      "registrationNumber": "000000"
+    },
+    {
+      "language": "en",
+      "testName": "TOEIC Speaking",
+      "score": 160,
+      "level": "AL",
+      "testDate": "2026-02-10"
+    },
+    {
+      "language": "en",
+      "testName": "OPIc",
+      "level": "IH",
+      "testDate": "2026-03-10"
+    }
+  ],
+  "languageSkills": [
+    { "language": "en", "speaking": "advanced", "writing": "intermediate", "reading": "advanced" }
+  ],
+  "veteran": {
+    "eligible": true,
+    "relation": "자녀",
+    "bonusRate": 5,
+    "registrationNumber": "00-000000"
+  },
+  "disability": {
+    "registered": true,
+    "type": "청각장애",
+    "severity": "mild",
+    "registeredDate": "2020-01-01",
+    "registrationNumber": "00-000000"
+  },
+  "emergencyContact": {
+    "phone": "0200000000",
+    "relation": "모",
+    "name": "김예시"
+  }
+}

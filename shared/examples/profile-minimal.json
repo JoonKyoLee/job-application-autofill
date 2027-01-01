@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "personal": {
+    "name": { "family": "홍", "given": "길동" },
+    "birthDate": "2000-01-01",
+    "email": "gildong@example.com",
+    "mobilePhone": "01000000000"
+  },
+  "education": [],
+  "certificates": [],
+  "languageTests": [],
+  "languageSkills": []
+}
