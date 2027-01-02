@@ -1,6 +1,6 @@
 version: 2
 
-# extension/의 npm과 server/의 gradle은 해당 폴더를 만들 때 추가한다
+# server/의 gradle은 해당 폴더를 만들 때 추가한다
 updates:
   - package-ecosystem: github-actions
     directory: /
@@ -23,6 +23,15 @@ updates:
 
   - package-ecosystem: npm
     directory: /shared
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: npm
+    directory: /extension
     schedule:
       interval: weekly
     cooldown:
