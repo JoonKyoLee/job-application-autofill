@@ -16,6 +16,7 @@ application-prod.yml
 node_modules/
 build/
 dist/
+extension/generated/
 .gradle/
 
 # OS
