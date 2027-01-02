@@ -4,7 +4,7 @@
   "version": "0.0.1",
   "description": "내 프로필 하나로 입사지원서의 반복 입력을 채웁니다.",
   "minimum_chrome_version": "120",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["activeTab", "scripting", "storage", "alarms"],
   "action": {
     "default_popup": "popup.html"
   },

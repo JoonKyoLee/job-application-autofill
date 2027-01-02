@@ -6,19 +6,37 @@ import {
   type CountFieldsRequest,
   type ScanResult,
 } from "./messages.ts";
+import { LOCK_ALARM, Session } from "./session.ts";
+import { restrictStorage } from "./storage.ts";
+import { handleVaultRequest, isVaultRequest } from "./vault-messages.ts";
+import { Vault } from "./vault.ts";
+
+const local = restrictStorage(chrome.storage.local);
+const session = restrictStorage(chrome.storage.session);
+const vault = new Vault(local.storage, new Session(session.storage, chrome.alarms));
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  if (!isFromPopup(sender, chrome.runtime.id) || !isScanRequest(message)) return;
+  if (!isFromPopup(sender, chrome.runtime.id)) return;
 
-  scanActiveTab().then(sendResponse, () => {
-    sendResponse({ ok: false, reason: "failed" } satisfies ScanResult);
-  });
+  let response: Promise<unknown>;
+  if (isScanRequest(message)) response = scanActiveTab();
+  else if (isVaultRequest(message)) response = handleVaultRequest(vault, message);
+  else return;
+
+  response.then(sendResponse, () => sendResponse({ ok: false, reason: "failed" }));
   return true; // 응답을 나중에 보낸다
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === LOCK_ALARM) void vault.lockIfIdle();
 });
 
 async function scanActiveTab(): Promise<ScanResult> {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   if (tab?.id === undefined || !isAllowedUrl(tab.url)) return { ok: false, reason: "not-allowed" };
+
+  // 저장소를 막기 전에는 페이지에 스크립트를 넣지 않는다
+  await Promise.all([local.restricted, session.restricted]);
 
   // frameIds를 주지 않으면 iframe을 뺀 최상위 문서에만 주입된다
   const [injected] = await chrome.scripting.executeScript({
